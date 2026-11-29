@@ -1,5 +1,6 @@
 package com.grim3212.assorted.portals.common.block;
 
+import com.grim3212.assorted.portals.PortalsCommonMod;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -18,13 +19,14 @@ import java.util.Queue;
 import java.util.Set;
 
 /**
- * Rings of void portal frames: 3 to 9 blocks a side on a floor, ceiling or wall, a frame on every
- * edge with the corners left open, and every frame facing out of the same side.
+ * Rings of void portal frames: 3 blocks a side up to the configured size on a floor, ceiling or wall,
+ * a frame on every edge with the corners left open, and every frame facing out of the same side.
  */
 public final class VoidPortalShape {
 
     public static final int MIN_SIZE = 3;
-    public static final int MAX_SIZE = 9;
+    public static final int DEFAULT_MAX_SIZE = 9;
+    public static final int SIZE_LIMIT = 32;
     private static final List<Direction.Axis> AXES = List.of(Direction.Axis.Y, Direction.Axis.X, Direction.Axis.Z);
 
     private VoidPortalShape() {
@@ -77,14 +79,14 @@ public final class VoidPortalShape {
         }
     }
 
-    /** Every connected portal block in its plane, which a finished ring caps at {@code MAX_SIZE} squared. */
+    /** Every connected portal block in its plane; the limit, not the config, so a lowered config still clears old portals. */
     private static void clear(ServerLevel level, BlockPos start, Direction.Axis axis) {
         Set<BlockPos> seen = new HashSet<>();
         Queue<BlockPos> open = new ArrayDeque<>();
         open.add(start);
         seen.add(start);
 
-        while (!open.isEmpty() && seen.size() <= MAX_SIZE * MAX_SIZE) {
+        while (!open.isEmpty() && seen.size() <= SIZE_LIMIT * SIZE_LIMIT) {
             BlockPos pos = open.remove();
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             for (Direction side : Direction.values()) {
@@ -95,6 +97,10 @@ public final class VoidPortalShape {
                 }
             }
         }
+    }
+
+    private static int maxSize() {
+        return PortalsCommonMod.COMMON_CONFIG.voidPortalMaxSize.get();
     }
 
     private static @Nullable VoidPortalRect find(BlockGetter level, BlockPos inside, Direction.Axis axis) {
@@ -114,9 +120,10 @@ public final class VoidPortalShape {
             return null;
         }
 
+        int maxSize = maxSize();
         int width = left + right + 1;
         int height = down + top + 1;
-        if (width < MIN_SIZE || width > MAX_SIZE || height < MIN_SIZE || height > MAX_SIZE) {
+        if (width < MIN_SIZE || width > maxSize || height < MIN_SIZE || height > maxSize) {
             return null;
         }
 
@@ -145,7 +152,8 @@ public final class VoidPortalShape {
 
     /** Open blocks between here and the first frame that way, or -1 if something else is hit first. */
     private static int reachToFrame(BlockGetter level, BlockPos from, Direction way) {
-        for (int step = 1; step <= MAX_SIZE; step++) {
+        int maxSize = maxSize();
+        for (int step = 1; step <= maxSize; step++) {
             BlockState state = level.getBlockState(from.relative(way, step));
             if (state.is(PortalsBlocks.VOID_PORTAL_FRAME.get())) {
                 return step - 1;

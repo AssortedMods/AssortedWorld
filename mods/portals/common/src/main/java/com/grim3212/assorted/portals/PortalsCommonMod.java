@@ -10,9 +10,12 @@ import com.grim3212.assorted.portals.common.gen.PortalsBiomeModifiers;
 import com.grim3212.assorted.portals.common.handlers.LootTableHandlers;
 import com.grim3212.assorted.portals.common.handlers.PortalsCreativeItems;
 import com.grim3212.assorted.portals.common.item.PortalsItems;
+import com.grim3212.assorted.portals.config.PortalsCommonConfig;
 import net.minecraft.resources.ResourceLocation;
 
 public class PortalsCommonMod {
+
+    public static final PortalsCommonConfig COMMON_CONFIG = new PortalsCommonConfig();
 
     public static void init() {
         Constants.LOG.info(Constants.MOD_NAME + " starting up...");
