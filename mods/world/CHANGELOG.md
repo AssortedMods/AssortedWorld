@@ -1,5 +1,9 @@
 # Changelog
 
+## 11.1.0
+
+- Includes Assorted Portals 2.1.0, which adds a config option for the largest void portal you can build
+
 ## 11.0.2
 
 - Includes Assorted Structures 2.0.2, so spires no longer leave a stray air block inside a hill next to them

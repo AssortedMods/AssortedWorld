@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.0
+
+- Added a config option for the largest void portal you can build. It is still 9 by default and can go up to 32
+
 ## 2.0.0
 
 Updated to Minecraft 26.3, for NeoForge and Fabric.
